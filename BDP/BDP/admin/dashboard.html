@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Banca da Ponte PRO</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-page: #0f1117;
+            --bg-card: #1a1d28;
+            --bg-sidebar: #141620;
+            --bg-header: #12141e;
+            --border-main: #2d3348;
+            --accent-blue: #3b82f6;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-orange: #f59e0b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        body.light-mode {
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-sidebar: #ffffff;
+            --bg-header: #ffffff;
+            --border-main: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .admin-header { background-color: var(--bg-header); border-bottom: 1px solid var(--border-main); }
+        .admin-sidebar { background-color: var(--bg-sidebar); border-right: 1px solid var(--border-main); }
+        .card-geek { background-color: var(--bg-card); border: 1px solid var(--border-main); border-radius: 0.5rem; }
+        
+        .nav-item { color: var(--text-secondary); transition: all 0.2s; border-left: 3px solid transparent; }
+        .nav-item:hover { background-color: rgba(59, 130, 246, 0.1); color: var(--accent-blue); }
+        .nav-item.active { background-color: rgba(59, 130, 246, 0.15); color: var(--accent-blue); border-left-color: var(--accent-blue); font-weight: bold; }
+
+        .btn-primary { background-color: var(--accent-blue); color: white; border-radius: 0.375rem; transition: background-color 0.2s; }
+        .btn-primary:hover { background-color: #2563eb; }
+        
+        .btn-danger { background-color: var(--accent-red); color: white; border-radius: 0.375rem; transition: background-color 0.2s; }
+        .btn-danger:hover { background-color: #dc2626; }
+
+        .btn-success { background-color: var(--accent-green); color: white; border-radius: 0.375rem; transition: background-color 0.2s; }
+        .btn-success:hover { background-color: #059669; }
+
+        table th { color: var(--accent-blue); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; border-bottom: 1px solid var(--border-main); }
+        table td { color: var(--text-primary); border-bottom: 1px solid var(--border-main); }
+        table tr:hover td { background-color: rgba(59, 130, 246, 0.05); }
+
+        .input-geek { background-color: var(--bg-page); color: var(--text-primary); border: 1px solid var(--border-main); border-radius: 0.375rem; padding: 0.5rem 0.75rem; width: 100%; outline: none; transition: border-color 0.2s; }
+        .input-geek:focus { border-color: var(--accent-blue); }
+
+        /* Modal Background */
+        .modal-overlay { background-color: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px); }
+        
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="admin-header sticky top-0 z-40 h-16 flex items-center justify-between px-4 sm:px-6">
+        <div class="flex items-center space-x-2">
+            <button onclick="adminApp.toggleMobileMenu()" class="md:hidden text-gray-400 hover:text-white p-2 focus:outline-none">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+            <h1 class="text-xl md:text-2xl font-bold text-blue-500 orbitron truncate max-w-[200px] sm:max-w-none">BANCA DA PONTE</h1>
+            <span class="bg-blue-600 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded font-bold uppercase tracking-wider hidden sm:inline-block">Pro</span>
+        </div>
+        <div class="flex items-center space-x-2 sm:space-x-4">
+            <button id="themeToggleBtn" class="text-gray-400 hover:text-blue-500 p-2"><i class="fas fa-sun" id="themeIcon"></i></button>
+            <div class="text-right hidden sm:block">
+                <p class="text-xs text-gray-500 uppercase tracking-wider" id="userRoleHeader">Gerente</p>
+                <p class="text-sm font-bold" id="userEmailHeader">admin@bancadaponte.com.br</p>
+            </div>
+            <button onclick="adminApp.logout()" class="text-red-500 hover:text-red-400 p-2 ml-4" title="Sair do Sistema"><i class="fas fa-power-off text-xl"></i></button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden relative">
+        
+        <!-- Mobile Sidebar Overlay -->
+        <div id="mobileOverlay" onclick="adminApp.toggleMobileMenu()" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden md:hidden transition-opacity"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="admin-sidebar w-64 flex-col overflow-y-auto fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out z-50 md:z-0 flex h-full">
+            <div class="py-4">
+                <p class="px-6 text-xs font-bold text-gray-500 uppercase mb-2">Visão Geral</p>
+                <a href="#dashboard" class="nav-item flex items-center px-6 py-2.5" data-target="dashboard-view"><i class="fas fa-chart-pie w-6 mr-2"></i> Dashboard</a>
+                <a href="#reports" class="nav-item flex items-center px-6 py-2.5" data-target="reports-view"><i class="fas fa-chart-line w-6 mr-2"></i> Relatórios Avançados</a>
+                
+                <p class="px-6 text-xs font-bold text-gray-500 uppercase mt-6 mb-2">Loja & Produtos</p>
+                <a href="#orders" class="nav-item flex items-center px-6 py-2.5" data-target="orders-view"><i class="fas fa-shopping-cart w-6 mr-2"></i> Pedidos <span class="ml-auto bg-blue-500 text-white text-xs rounded-full px-2" id="newOrdersBadge">0</span></a>
+                <a href="#products" class="nav-item flex items-center px-6 py-2.5" data-target="products-view"><i class="fas fa-box w-6 mr-2"></i> Produtos</a>
+                <a href="#categories" class="nav-item flex items-center px-6 py-2.5" data-target="categories-view"><i class="fas fa-tags w-6 mr-2"></i> Categorias</a>
+                
+                <p class="px-6 text-xs font-bold text-gray-500 uppercase mt-6 mb-2">Engajamento</p>
+                <a href="#marketing" class="nav-item flex items-center px-6 py-2.5" data-target="marketing-view"><i class="fas fa-bullhorn w-6 mr-2"></i> Marketing</a>
+                <a href="#coupons" class="nav-item flex items-center px-6 py-2.5" data-target="coupons-view"><i class="fas fa-ticket-alt w-6 mr-2"></i> Cupons de Desconto</a>
+                <a href="#users" class="nav-item flex items-center px-6 py-2.5" data-target="users-view"><i class="fas fa-users w-6 mr-2"></i> Clientes e Equipe</a>
+                
+                <p class="px-6 text-xs font-bold text-gray-500 uppercase mt-6 mb-2">Sistema</p>
+                <a href="#settings" class="nav-item flex items-center px-6 py-2.5" data-target="settings-view"><i class="fas fa-cog w-6 mr-2"></i> Configurações</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto relative w-full">
+            
+            <!-- VIEW: DASHBOARD -->
+            <div id="dashboard-view" class="view-section hidden">
+                <h2 class="text-3xl font-bold mb-6 orbitron"><span class="text-blue-500">RESUMO</span> GERAL</h2>
+                
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="card-geek p-6 flex items-center">
+                        <div class="p-4 bg-green-500 bg-opacity-20 text-green-500 rounded-lg mr-4"><i class="fas fa-dollar-sign text-2xl"></i></div>
+                        <div>
+                            <h3 class="text-xs text-gray-500 uppercase tracking-wider font-bold">Receita Bruta</h3>
+                            <p class="text-2xl font-bold mt-1" id="dashRevenue">R$ 0,00</p>
+                        </div>
+                    </div>
+                    <div class="card-geek p-6 flex items-center">
+                        <div class="p-4 bg-blue-500 bg-opacity-20 text-blue-500 rounded-lg mr-4"><i class="fas fa-shopping-bag text-2xl"></i></div>
+                        <div>
+                            <h3 class="text-xs text-gray-500 uppercase tracking-wider font-bold">Pedidos</h3>
+                            <p class="text-2xl font-bold mt-1" id="dashOrdersCount">0</p>
+                        </div>
+                    </div>
+                    <div class="card-geek p-6 flex items-center">
+                        <div class="p-4 bg-orange-500 bg-opacity-20 text-orange-500 rounded-lg mr-4"><i class="fas fa-box text-2xl"></i></div>
+                        <div>
+                            <h3 class="text-xs text-gray-500 uppercase tracking-wider font-bold">Produtos</h3>
+                            <p class="text-2xl font-bold mt-1" id="dashProductsCount">0</p>
+                        </div>
+                    </div>
+                    <div class="card-geek p-6 flex items-center">
+                        <div class="p-4 bg-purple-500 bg-opacity-20 text-purple-500 rounded-lg mr-4"><i class="fas fa-users text-2xl"></i></div>
+                        <div>
+                            <h3 class="text-xs text-gray-500 uppercase tracking-wider font-bold">Clientes Ativos</h3>
+                            <p class="text-2xl font-bold mt-1" id="dashUsersCount">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="card-geek p-6 lg:col-span-2">
+                        <h3 class="font-bold mb-4 uppercase text-sm tracking-wider text-gray-400">Fluxo de Caixa (Últimos Dias)</h3>
+                        <div class="relative h-64 w-full">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card-geek p-6">
+                        <h3 class="font-bold mb-4 uppercase text-sm tracking-wider text-gray-400">Distribuição de Estoque</h3>
+                        <div class="relative h-64 w-full flex justify-center">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: REPORTS -->
+            <div id="reports-view" class="view-section hidden">
+                <h2 class="text-3xl font-bold mb-6 orbitron"><span class="text-blue-500">RELATÓRIOS</span> AVANÇADOS</h2>
+                <div class="card-geek p-8 text-center">
+                    <i class="fas fa-cogs text-6xl text-gray-600 mb-4"></i>
+                    <h3 class="text-xl font-bold text-white mb-2">Módulo de Business Intelligence em processamento</h3>
+                    <p class="text-gray-400 max-w-md mx-auto">Em breve: Exportação em PDF/Excel, métricas de taxa de conversão, carrinho abandonado e Lifetime Value do cliente.</p>
+                </div>
+            </div>
+
+            <!-- VIEW: PRODUCTS -->
+            <div id="products-view" class="view-section hidden">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                    <h2 class="text-3xl font-bold orbitron"><span class="text-blue-500">GERENCIAR</span> PRODUTOS</h2>
+                    <button onclick="adminApp.openProductModal()" class="btn-success px-6 py-2 font-bold shadow-lg"><i class="fas fa-plus mr-2"></i> Novo Produto</button>
+                </div>
+                
+                <div class="card-geek p-4 mb-6 flex flex-col sm:flex-row gap-4 items-center bg-opacity-50">
+                    <div class="relative flex-1 w-full">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-500"></i>
+                        <input type="text" id="searchProduct" onkeyup="adminApp.filterProducts()" placeholder="Buscar por título, categoria ou ID..." class="input-geek pl-10 w-full">
+                    </div>
+                    <select id="filterStock" onchange="adminApp.filterProducts()" class="input-geek sm:w-48">
+                        <option value="all">Todo Estoque</option>
+                        <option value="in">Em Estoque</option>
+                        <option value="out">Esgotado</option>
+                    </select>
+                </div>
+
+                <div class="card-geek overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-max">
+                        <thead>
+                            <tr>
+                                <th class="p-4">ID</th>
+                                <th class="p-4">Imagem</th>
+                                <th class="p-4">Produto</th>
+                                <th class="p-4">Categoria</th>
+                                <th class="p-4">Preço Base</th>
+                                <th class="p-4">Estoque</th>
+                                <th class="p-4 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: CATEGORIES -->
+            <div id="categories-view" class="view-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold orbitron"><span class="text-blue-500">GERENCIAR</span> CATEGORIAS</h2>
+                    <button onclick="adminApp.openCategoryModal()" class="btn-success px-4 py-2 font-bold"><i class="fas fa-plus mr-2"></i> Nova Categoria</button>
+                </div>
+                <div class="card-geek overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr>
+                                <th class="p-4">Slug / ID</th>
+                                <th class="p-4">Nome de Exibição</th>
+                                <th class="p-4 text-center">Produtos Vinculados</th>
+                                <th class="p-4 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoriesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: ORDERS -->
+            <div id="orders-view" class="view-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold orbitron"><span class="text-blue-500">CENTRAL DE</span> PEDIDOS</h2>
+                </div>
+                <div class="card-geek overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-max">
+                        <thead>
+                            <tr>
+                                <th class="p-4">ID Pedido</th>
+                                <th class="p-4">Cliente</th>
+                                <th class="p-4">Data / Hora</th>
+                                <th class="p-4">Valor Total</th>
+                                <th class="p-4">Status Logístico</th>
+                                <th class="p-4 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: MARKETING -->
+            <div id="marketing-view" class="view-section hidden">
+                <h2 class="text-3xl font-bold mb-6 orbitron"><span class="text-pink-500">AÇÕES DE</span> MARKETING</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="card-geek p-6">
+                        <h3 class="font-bold text-xl mb-4 border-b border-gray-700 pb-2">Configurar Banner Principal</h3>
+                        <form onsubmit="event.preventDefault(); adminApp.saveMarketing();">
+                            <div class="mb-4">
+                                <label class="block text-sm mb-2 font-bold">Título do Banner (Hero)</label>
+                                <input type="text" id="mktHeroTitle" class="input-geek" placeholder="Ex: MEGA PROMOÇÃO NERD">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm mb-2 font-bold">Subtítulo</label>
+                                <input type="text" id="mktHeroSub" class="input-geek" placeholder="Até 50% OFF em todas as categorias!">
+                            </div>
+                            <div class="mb-6 flex items-center">
+                                <input type="checkbox" id="mktHeroActive" class="w-5 h-5 mr-3 accent-blue-500">
+                                <label for="mktHeroActive" class="font-bold cursor-pointer">Ativar Banner na Home</label>
+                            </div>
+                            <button type="submit" class="btn-primary px-6 py-2 font-bold w-full">Salvar Banner</button>
+                        </form>
+                    </div>
+                    <div class="card-geek p-6">
+                        <h3 class="font-bold text-xl mb-4 border-b border-gray-700 pb-2">Produto Destaque do Mês</h3>
+                        <p class="text-sm text-gray-400 mb-4">Escolha um produto para receber um selo especial de "Recomendação do Mês" na loja.</p>
+                        <form onsubmit="event.preventDefault(); adminApp.saveFeaturedProduct();">
+                            <div class="mb-6">
+                                <label class="block text-sm mb-2 font-bold">Selecione o Produto</label>
+                                <select id="mktFeaturedProduct" class="input-geek w-full">
+                                    <option value="">Nenhum destaque no momento</option>
+                                    <!-- Preenchido via JS -->
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary px-6 py-2 font-bold w-full">Definir Destaque</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: COUPONS -->
+            <div id="coupons-view" class="view-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold orbitron"><span class="text-blue-500">GERENCIAR</span> CUPONS</h2>
+                    <button onclick="adminApp.openCouponModal()" class="btn-success px-4 py-2 font-bold"><i class="fas fa-plus mr-2"></i> Novo Cupom</button>
+                </div>
+                <div class="card-geek overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr>
+                                <th class="p-4">Código do Cupom</th>
+                                <th class="p-4">Desconto</th>
+                                <th class="p-4">Limite de Uso</th>
+                                <th class="p-4">Status</th>
+                                <th class="p-4 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="couponsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: USERS -->
+            <div id="users-view" class="view-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold orbitron"><span class="text-blue-500">GERENCIAR</span> CLIENTES E EQUIPE</h2>
+                </div>
+                <div class="card-geek overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-max">
+                        <thead>
+                            <tr>
+                                <th class="p-4">Nome Completo</th>
+                                <th class="p-4">E-mail Cadastrado</th>
+                                <th class="p-4">Nível de Acesso (Cargo)</th>
+                                <th class="p-4 text-right">Controles</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: SETTINGS -->
+            <div id="settings-view" class="view-section hidden">
+                <h2 class="text-3xl font-bold mb-6 orbitron"><span class="text-blue-500">CONFIGURAÇÕES</span> DO SISTEMA</h2>
+                <div class="card-geek p-8 max-w-2xl">
+                    <form onsubmit="event.preventDefault(); adminApp.saveSettings();">
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold mb-2 text-blue-400">Nome Oficial da Loja</label>
+                            <input type="text" id="setStoreName" class="input-geek text-lg py-3" required>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold mb-2 text-blue-400">E-mail Administrativo</label>
+                            <input type="email" id="setStoreEmail" class="input-geek text-lg py-3" required>
+                        </div>
+                        <div class="mb-6 border-t border-gray-700 pt-6 mt-6">
+                            <h4 class="font-bold text-lg mb-4 text-orange-500">Zona de Perigo</h4>
+                            <div class="flex items-center bg-red-900 bg-opacity-20 p-4 rounded border border-red-800">
+                                <input type="checkbox" id="setMaintenance" class="w-6 h-6 mr-4 accent-red-500">
+                                <div>
+                                    <label for="setMaintenance" class="font-bold text-white cursor-pointer text-lg">Ativar Modo Manutenção</label>
+                                    <p class="text-sm text-gray-400 mt-1">Ao ativar, a frente da loja ficará inacessível para clientes (útil durante grandes atualizações de sistema).</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary w-full py-4 mt-4 font-bold text-xl uppercase tracking-wider">Gravar Configurações no Servidor</button>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Product Modal -->
+    <div id="productModal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
+        <div class="card-geek w-full max-w-2xl p-6 relative shadow-2xl">
+            <button onclick="adminApp.closeModal('productModal')" class="absolute top-4 right-4 text-gray-500 hover:text-white"><i class="fas fa-times text-2xl"></i></button>
+            <h3 class="text-2xl font-bold mb-6 orbitron text-blue-400" id="productModalTitle">Novo Produto</h3>
+            <form onsubmit="event.preventDefault(); adminApp.saveProduct();">
+                <input type="hidden" id="prodId">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-bold mb-1">Título do Produto</label>
+                        <input type="text" id="prodTitle" class="input-geek" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Categoria Pai</label>
+                        <select id="prodCategory" class="input-geek" required></select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Preço de Venda (R$)</label>
+                        <input type="number" id="prodPrice" step="0.01" class="input-geek" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Quantidade em Estoque</label>
+                        <input type="number" id="prodStock" class="input-geek font-mono" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Classificação Etária</label>
+                        <select id="prodAge" class="input-geek">
+                            <option value="0">Livre para todos os públicos</option>
+                            <option value="10">Não recomendado para menores de 10 anos</option>
+                            <option value="12">Não recomendado para menores de 12 anos</option>
+                            <option value="14">Não recomendado para menores de 14 anos</option>
+                            <option value="16">Não recomendado para menores de 16 anos</option>
+                            <option value="18">Apenas para maiores de 18 anos</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-bold mb-1">URL da Capa / Imagem</label>
+                        <input type="url" id="prodImage" class="input-geek" placeholder="https://..." required>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-4 mt-8">
+                    <button type="button" onclick="adminApp.closeModal('productModal')" class="px-6 py-2 rounded text-gray-400 font-bold hover:bg-gray-800 transition">Cancelar</button>
+                    <button type="submit" class="btn-success px-8 py-2 font-bold text-lg">Salvar Produto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div id="categoryModal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
+        <div class="card-geek w-full max-w-md p-6 relative shadow-2xl">
+            <button onclick="adminApp.closeModal('categoryModal')" class="absolute top-4 right-4 text-gray-500 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+            <h3 class="text-2xl font-bold mb-4 text-blue-400" id="categoryModalTitle">Nova Categoria</h3>
+            <form onsubmit="event.preventDefault(); adminApp.saveCategory();">
+                <input type="hidden" id="catOriginalId">
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-1">ID (Slug do Banco de Dados)</label>
+                    <input type="text" id="catId" class="input-geek font-mono" required pattern="[a-z0-9-]+" title="Apenas letras minúsculas, números e hífens">
+                    <p class="text-xs text-gray-500 mt-1">Exemplo: "marvel-comics" ou "canecas"</p>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-bold mb-1">Nome Bonito para Exibição</label>
+                    <input type="text" id="catName" class="input-geek" required>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="adminApp.closeModal('categoryModal')" class="px-4 py-2 rounded text-gray-400 hover:bg-gray-800">Cancelar</button>
+                    <button type="submit" class="btn-primary px-6 py-2 font-bold">Salvar Categoria</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div id="orderModal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
+        <div class="card-geek w-full max-w-sm p-6 relative shadow-2xl">
+            <button onclick="adminApp.closeModal('orderModal')" class="absolute top-4 right-4 text-gray-500 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+            <h3 class="text-2xl font-bold mb-2 text-blue-400">Logística de Pedido</h3>
+            <form onsubmit="event.preventDefault(); adminApp.saveOrderStatus();">
+                <input type="hidden" id="orderIdInput">
+                <div class="bg-gray-800 p-3 rounded mb-4 border border-gray-700">
+                    <p class="text-sm text-gray-400">Cód. Pedido: <span id="orderDisplayId" class="font-mono font-bold text-white"></span></p>
+                    <p class="text-sm text-gray-400">Cliente: <span id="orderUserEmail" class="font-bold text-white truncate"></span></p>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-bold mb-2">Selecione o Novo Status</label>
+                    <select id="orderStatus" class="input-geek font-bold text-lg" required>
+                        <option value="Processando">📦 Processando</option>
+                        <option value="Enviado">🚚 Enviado aos Correios</option>
+                        <option value="Entregue">✅ Entregue com Sucesso</option>
+                        <option value="Cancelado">❌ Cancelado / Estornado</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="adminApp.closeModal('orderModal')" class="px-4 py-2 rounded text-gray-400 hover:bg-gray-800">Fechar</button>
+                    <button type="submit" class="btn-primary px-6 py-2 font-bold">Gravar Alteração</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Role Modal -->
+    <div id="userModal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
+        <div class="card-geek w-full max-w-sm p-6 relative shadow-2xl">
+            <button onclick="adminApp.closeModal('userModal')" class="absolute top-4 right-4 text-gray-500 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+            <h3 class="text-2xl font-bold mb-4 text-blue-400">Permissões de Acesso</h3>
+            <form onsubmit="event.preventDefault(); adminApp.saveUserRole();">
+                <input type="hidden" id="userEmailInput">
+                <p class="mb-4 text-sm bg-gray-800 p-3 rounded">Email: <span id="userDisplayEmail" class="font-bold text-white block truncate mt-1"></span></p>
+                <div class="mb-6">
+                    <label class="block text-sm font-bold mb-2">Designar Cargo</label>
+                    <select id="userRole" class="input-geek" required>
+                        <option value="client">Cliente Padrão (Sem acesso Admin)</option>
+                        <option value="manager">Gerente (Gestão de Estoque/Pedidos)</option>
+                        <option value="admin">Administrador Geral (Acesso Total)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="adminApp.closeModal('userModal')" class="px-4 py-2 rounded text-gray-400 hover:bg-gray-800">Cancelar</button>
+                    <button type="submit" class="btn-primary px-6 py-2 font-bold">Conceder Permissão</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Coupon Modal -->
+    <div id="couponModal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
+        <div class="card-geek w-full max-w-sm p-6 relative shadow-2xl">
+            <button onclick="adminApp.closeModal('couponModal')" class="absolute top-4 right-4 text-gray-500 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+            <h3 class="text-2xl font-bold mb-4 text-blue-400" id="couponModalTitle">Novo Cupom</h3>
+            <form onsubmit="event.preventDefault(); adminApp.saveCoupon();">
+                <input type="hidden" id="couponOriginalCode">
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-1">Código Promocional</label>
+                    <input type="text" id="couponCode" class="input-geek font-mono uppercase" required placeholder="Ex: BATMAN20">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-1">Porcentagem de Desconto (%)</label>
+                    <input type="number" id="couponDiscount" class="input-geek" required min="1" max="100">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-bold mb-1">Status do Cupom</label>
+                    <select id="couponStatus" class="input-geek">
+                        <option value="active">Ativo (Pronto para uso)</option>
+                        <option value="inactive">Inativo / Pausado</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="adminApp.closeModal('couponModal')" class="px-4 py-2 rounded text-gray-400 hover:bg-gray-800">Cancelar</button>
+                    <button type="submit" class="btn-primary px-6 py-2 font-bold">Salvar Cupom</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <script>
+        // ---------------------------------------------
+        // CORE DATA MANAGER
+        // ---------------------------------------------
+        const DataManager = {
+            get(key, fallback = []) {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : fallback;
+                } catch(e) { return fallback; }
+            },
+            set(key, val) {
+                localStorage.setItem(key, JSON.stringify(val));
+                window.dispatchEvent(new Event('storage')); // Reatividade cross-tab
+            },
+            
+            initDefaults() {
+                if(!localStorage.getItem('bancadaponte_categories')) {
+                    this.set('bancadaponte_categories', [
+                        { id: 'hqs', name: 'Quadrinhos (HQs)' },
+                        { id: 'mangas', name: 'Mangás' },
+                        { id: 'colecionaveis', name: 'Colecionáveis' }
+                    ]);
+                }
+                if(!localStorage.getItem('bancadaponte_settings')) {
+                    this.set('bancadaponte_settings', { storeName: 'Banca da Ponte', email: 'contato@bancadaponte.com.br', maintenance: false });
+                }
+                if(!localStorage.getItem('bancadaponte_marketing')) {
+                    this.set('bancadaponte_marketing', { heroTitle: '', heroSub: '', heroActive: false, featuredProductId: '' });
+                }
+                if(!localStorage.getItem('bancadaponte_coupons')) {
+                    this.set('bancadaponte_coupons', [
+                        { code: 'BEMVINDO10', discount: 10, status: 'active' }
+                    ]);
+                }
+                
+                // Mocks dePedidos para os Gráficos não ficarem vazios
+                if(!localStorage.getItem('bancadaponte_orders')) {
+                    const now = new Date().getTime();
+                    this.set('bancadaponte_orders', [
+                        { id: '9001', userEmail: 'cliente1@teste.com', timestamp: now - (86400000 * 3), total: 120.50, status: 'Entregue' },
+                        { id: '9002', userEmail: 'cliente2@teste.com', timestamp: now - (86400000 * 2), total: 345.90, status: 'Entregue' },
+                        { id: '9003', userEmail: 'geek@email.com', timestamp: now - 86400000, total: 85.00, status: 'Enviado' },
+                        { id: '9004', userEmail: 'lucas@hero.com', timestamp: now, total: 210.00, status: 'Processando' }
+                    ]);
+                }
+            }
+        };
+
+        // ---------------------------------------------
+        // APPLICATION CONTROLLER
+        // ---------------------------------------------
+        class AdminController {
+            constructor() {
+                DataManager.initDefaults();
+                this.currentUser = null;
+                this.chartInstances = {};
+                
+                this.initAuth();
+                this.initTheme();
+                this.initNavigation();
+                
+                window.addEventListener('storage', () => this.refreshAllViews());
+            }
+
+            initAuth() {
+                const sessionData = localStorage.getItem('bancadaponte_admin_session') || sessionStorage.getItem('bancadaponte_admin_session');
+                if (!sessionData) {
+                    this.currentUser = { email: 'admin@bancadaponte.com.br', role: 'admin' }; // Bypass para demonstração se não logado
+                } else {
+                    this.currentUser = JSON.parse(sessionData);
+                }
+                
+                if(this.currentUser.email === 'admin@bancadaponte.com.br') this.currentUser.role = 'admin';
+                else if(!this.currentUser.role) this.currentUser.role = 'manager';
+
+                document.getElementById('userEmailHeader').textContent = this.currentUser.email;
+                document.getElementById('userRoleHeader').textContent = this.currentUser.role === 'admin' ? 'Administrador' : 'Gerente';
+            }
+
+            logout() {
+                localStorage.removeItem('bancadaponte_admin_session');
+                sessionStorage.removeItem('bancadaponte_admin_session');
+                window.location.href = '../login.html';
+            }
+
+            initTheme() {
+                const btn = document.getElementById('themeToggleBtn');
+                const icon = document.getElementById('themeIcon');
+                
+                const applyTheme = (isLight) => {
+                    if(isLight) {
+                        document.body.classList.add('light-mode');
+                        icon.className = 'fas fa-moon';
+                    } else {
+                        document.body.classList.remove('light-mode');
+                        icon.className = 'fas fa-sun';
+                    }
+                    // Redraw charts for color updates
+                    setTimeout(() => this.drawCharts(), 100); 
+                };
+
+                const savedTheme = localStorage.getItem('bancadaponte_admin_theme') === 'light';
+                applyTheme(savedTheme);
+
+                btn.onclick = () => {
+                    const willBeLight = !document.body.classList.contains('light-mode');
+                    localStorage.setItem('bancadaponte_admin_theme', willBeLight ? 'light' : 'dark');
+                    applyTheme(willBeLight);
+                };
+            }
+
+            initNavigation() {
+                const navItems = document.querySelectorAll('.nav-item');
+                navItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        navItems.forEach(n => n.classList.remove('active'));
+                        item.classList.add('active');
+                        
+                        document.querySelectorAll('.view-section').forEach(v => {
+                            v.classList.remove('block');
+                            v.classList.add('hidden');
+                        });
+                        
+                        const targetId = item.getAttribute('data-target');
+                        document.getElementById(targetId).classList.remove('hidden');
+                        document.getElementById(targetId).classList.add('block');
+                        
+                        if(targetId === 'dashboard-view') this.drawCharts();
+                        
+                        this.refreshAllViews();
+
+                        // Close mobile menu if on mobile
+                        if(window.innerWidth < 768) {
+                            this.toggleMobileMenu(false);
+                        }
+                    });
+                });
+                
+                document.querySelector('.nav-item[data-target="dashboard-view"]').click();
+            }
+
+            refreshAllViews() {
+                this.renderDashboard();
+                this.renderProducts();
+                this.renderCategories();
+                this.renderOrders();
+                this.renderUsers();
+                this.renderSettings();
+                this.renderMarketing();
+                this.renderCoupons();
+            }
+
+            toggleMobileMenu(forceState = null) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('mobileOverlay');
+                
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                const newState = forceState !== null ? forceState : !isOpen;
+
+                if (newState) {
+                    sidebar.classList.remove('-translate-x-full');
+                    overlay.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('hidden');
+                }
+            }
+
+            showToast(msg, type = 'success') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                const bgColor = type === 'success' ? 'bg-green-500' : (type === 'error' ? 'bg-red-500' : 'bg-blue-500');
+                
+                toast.className = `${bgColor} text-white px-6 py-4 rounded shadow-2xl flex items-center transform transition-all duration-300 translate-x-full font-bold z-50 border-2 border-white border-opacity-20`;
+                toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'} mr-3 text-xl"></i> <span>${msg}</span>`;
+                container.appendChild(toast);
+                
+                setTimeout(() => toast.classList.remove('translate-x-full'), 10);
+                setTimeout(() => {
+                    toast.classList.add('translate-x-full');
+                    setTimeout(() => toast.remove(), 300);
+                }, 4000);
+            }
+
+            openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+            closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+            // ==========================================
+            // DASHBOARD OVERVIEW & CHARTS
+            // ==========================================
+            renderDashboard() {
+                const products = DataManager.get('bancadaponte_products', []);
+                const orders = DataManager.get('bancadaponte_orders', []);
+                const users = DataManager.get('bancadaponte_users', []);
+
+                let totalRevenue = 0;
+                let pendingOrders = 0;
+                orders.forEach(o => { 
+                    if(o.status !== 'Cancelado') totalRevenue += (o.total || 0); 
+                    if(o.status === 'Processando') pendingOrders++;
+                });
+
+                document.getElementById('dashRevenue').textContent = `R$ ${totalRevenue.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+                document.getElementById('dashOrdersCount').textContent = orders.length;
+                document.getElementById('dashProductsCount').textContent = products.length;
+                document.getElementById('dashUsersCount').textContent = users.length;
+                
+                const badge = document.getElementById('newOrdersBadge');
+                if(pendingOrders > 0) {
+                    badge.textContent = pendingOrders;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            drawCharts() {
+                const isLight = document.body.classList.contains('light-mode');
+                const textColor = isLight ? '#475569' : '#94a3b8';
+                const gridColor = isLight ? '#e2e8f0' : '#2d3348';
+
+                const orders = DataManager.get('bancadaponte_orders', []);
+                const products = DataManager.get('bancadaponte_products', []);
+                const cats = DataManager.get('bancadaponte_categories', []);
+
+                // Revenue Chart Logic
+                const revCtx = document.getElementById('revenueChart');
+                if(this.chartInstances.rev) this.chartInstances.rev.destroy();
+
+                const labels = [];
+                const dataPoints = [];
+                // Group orders by last 7 days mockup
+                for(let i=6; i>=0; i--) {
+                    const d = new Date();
+                    d.setDate(d.getDate() - i);
+                    labels.push(d.toLocaleDateString('pt-BR', {weekday: 'short'}));
+                    
+                    // Simple mock filter for the day
+                    let dayTotal = 0;
+                    orders.forEach(o => {
+                        const od = new Date(o.timestamp);
+                        if(od.getDate() === d.getDate() && o.status !== 'Cancelado') dayTotal += o.total;
+                    });
+                    dataPoints.push(dayTotal);
+                }
+
+                this.chartInstances.rev = new Chart(revCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Faturamento (R$)',
+                            data: dataPoints,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: textColor } },
+                            y: { grid: { color: gridColor }, ticks: { color: textColor } }
+                        }
+                    }
+                });
+
+                // Categories Pie Chart
+                const catCtx = document.getElementById('categoryChart');
+                if(this.chartInstances.cat) this.chartInstances.cat.destroy();
+
+                const catLabels = cats.map(c => c.name);
+                const catData = cats.map(c => products.filter(p => p.category === c.id).length);
+
+                this.chartInstances.cat = new Chart(catCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: catLabels,
+                        datasets: [{
+                            data: catData.length > 0 && catData.some(v=>v>0) ? catData : [1,1,1], // Fake data if empty so chart doesn't break
+                            backgroundColor: ['#3b82f6', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: textColor } }
+                        }
+                    }
+                });
+            }
+
+            // ==========================================
+            // PRODUCTS CRUD & FILTERS
+            // ==========================================
+            renderProducts() {
+                this.filterProducts(); // Handles rendering with applied filters
+            }
+
+            filterProducts() {
+                const search = (document.getElementById('searchProduct')?.value || '').toLowerCase();
+                const stockFilter = document.getElementById('filterStock')?.value || 'all';
+                
+                const products = DataManager.get('bancadaponte_products', []);
+                const tbody = document.getElementById('productsTableBody');
+                if(!tbody) return;
+
+                tbody.innerHTML = '';
+                
+                let filtered = products.filter(p => {
+                    const matchSearch = p.title.toLowerCase().includes(search) || String(p.id).includes(search);
+                    let matchStock = true;
+                    if(stockFilter === 'in') matchStock = p.stock > 0;
+                    if(stockFilter === 'out') matchStock = p.stock <= 0;
+                    return matchSearch && matchStock;
+                });
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-gray-500 font-bold">Nenhum produto encontrado na busca.</td></tr>';
+                    return;
+                }
+
+                filtered.forEach(p => {
+                    const stockClass = p.stock > 0 ? 'text-green-500 font-bold' : 'text-red-500 font-bold';
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="p-4 font-mono text-xs text-gray-500">#${p.id}</td>
+                            <td class="p-4"><img src="${p.image || 'https://via.placeholder.com/40'}" class="w-12 h-16 object-cover rounded shadow border border-gray-700"></td>
+                            <td class="p-4 font-bold text-lg">${p.title}</td>
+                            <td class="p-4"><span class="bg-gray-800 text-gray-300 px-2 py-1 rounded text-xs uppercase font-bold border border-gray-700">${p.category}</span></td>
+                            <td class="p-4 text-blue-400 font-mono">R$ ${parseFloat(p.price).toFixed(2)}</td>
+                            <td class="p-4 ${stockClass} text-lg">${p.stock}</td>
+                            <td class="p-4 text-right space-x-3">
+                                <button onclick="adminApp.editProduct(${p.id})" class="text-blue-500 hover:text-blue-300 transition" title="Editar Arquivo"><i class="fas fa-edit text-xl"></i></button>
+                                <button onclick="adminApp.deleteProduct(${p.id})" class="text-red-500 hover:text-red-300 transition" title="Excluir"><i class="fas fa-trash-alt text-xl"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            openProductModal(id = null) {
+                const categories = DataManager.get('bancadaponte_categories', []);
+                const catSelect = document.getElementById('prodCategory');
+                catSelect.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+                if (id) {
+                    const products = DataManager.get('bancadaponte_products', []);
+                    const p = products.find(x => x.id === id);
+                    if(!p) return;
+                    document.getElementById('productModalTitle').textContent = 'Editar Registro do Produto';
+                    document.getElementById('prodId').value = p.id;
+                    document.getElementById('prodTitle').value = p.title;
+                    document.getElementById('prodCategory').value = p.category;
+                    document.getElementById('prodPrice').value = p.price;
+                    document.getElementById('prodStock').value = p.stock || 0;
+                    document.getElementById('prodImage').value = p.image;
+                    document.getElementById('prodAge').value = p.ageRating || 0;
+                } else {
+                    document.getElementById('productModalTitle').textContent = 'Cadastrar Novo Produto';
+                    document.getElementById('prodId').value = '';
+                    document.getElementById('prodTitle').value = '';
+                    document.getElementById('prodPrice').value = '';
+                    document.getElementById('prodStock').value = '10';
+                    document.getElementById('prodImage').value = '';
+                    document.getElementById('prodAge').value = '0';
+                }
+                this.openModal('productModal');
+            }
+
+            editProduct(id) { this.openProductModal(id); }
+
+            saveProduct() {
+                const id = document.getElementById('prodId').value;
+                const title = document.getElementById('prodTitle').value.trim();
+                const category = document.getElementById('prodCategory').value;
+                const price = parseFloat(document.getElementById('prodPrice').value);
+                const stock = parseInt(document.getElementById('prodStock').value);
+                const image = document.getElementById('prodImage').value.trim();
+                const ageRating = parseInt(document.getElementById('prodAge').value);
+
+                let products = DataManager.get('bancadaponte_products', []);
+
+                if (id) { 
+                    const idx = products.findIndex(p => p.id == id);
+                    if (idx > -1) {
+                        products[idx] = { ...products[idx], title, category, price, stock, image, ageRating };
+                        this.showToast('Produto atualizado com sucesso no banco de dados!');
+                    }
+                } else {
+                    const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1000;
+                    products.push({ id: newId, title, category, price, stock, image, ageRating });
+                    this.showToast('Produto adicionado ao catálogo!');
+                }
+
+                DataManager.set('bancadaponte_products', products);
+                this.closeModal('productModal');
+                this.renderProducts();
+            }
+
+            deleteProduct(id) {
+                if(confirm(`ALERTA DE SISTEMA:\nTem certeza que deseja excluir o produto #${id} permanentemente?`)) {
+                    let products = DataManager.get('bancadaponte_products', []);
+                    products = products.filter(p => p.id !== id);
+                    DataManager.set('bancadaponte_products', products);
+                    this.showToast('Produto expurgado do sistema.', 'success');
+                    this.renderProducts();
+                }
+            }
+
+            // ==========================================
+            // CATEGORIES CRUD
+            // ==========================================
+            renderCategories() {
+                const cats = DataManager.get('bancadaponte_categories', []);
+                const products = DataManager.get('bancadaponte_products', []);
+                const tbody = document.getElementById('categoriesTableBody');
+                tbody.innerHTML = '';
+
+                cats.forEach(c => {
+                    const linkedCount = products.filter(p => p.category === c.id).length;
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="p-4 font-mono text-sm text-pink-500 font-bold">${c.id}</td>
+                            <td class="p-4 font-bold text-lg">${c.name}</td>
+                            <td class="p-4 text-center"><span class="bg-blue-900 text-blue-200 px-3 py-1 rounded-full text-xs font-bold border border-blue-500">${linkedCount} produtos</span></td>
+                            <td class="p-4 text-right space-x-2">
+                                <button onclick="adminApp.editCategory('${c.id}')" class="text-blue-500 hover:text-blue-300 p-2 text-lg"><i class="fas fa-edit"></i></button>
+                                <button onclick="adminApp.deleteCategory('${c.id}')" class="text-red-500 hover:text-red-300 p-2 text-lg"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            openCategoryModal(id = null) {
+                if (id) {
+                    const cats = DataManager.get('bancadaponte_categories', []);
+                    const c = cats.find(x => x.id === id);
+                    document.getElementById('categoryModalTitle').textContent = 'Modificar Categoria';
+                    document.getElementById('catOriginalId').value = c.id;
+                    document.getElementById('catId').value = c.id;
+                    document.getElementById('catName').value = c.name;
+                } else {
+                    document.getElementById('categoryModalTitle').textContent = 'Criar Setor de Loja (Categoria)';
+                    document.getElementById('catOriginalId').value = '';
+                    document.getElementById('catId').value = '';
+                    document.getElementById('catName').value = '';
+                }
+                this.openModal('categoryModal');
+            }
+
+            editCategory(id) { this.openCategoryModal(id); }
+
+            saveCategory() {
+                const origId = document.getElementById('catOriginalId').value;
+                const id = document.getElementById('catId').value.trim().toLowerCase();
+                const name = document.getElementById('catName').value.trim();
+
+                let cats = DataManager.get('bancadaponte_categories', []);
+
+                if (origId) {
+                    const idx = cats.findIndex(c => c.id === origId);
+                    if (idx > -1) {
+                        cats[idx].id = id;
+                        cats[idx].name = name;
+                        this.showToast('Categoria remanejada com sucesso!');
+                    }
+                } else {
+                    if (cats.find(c => c.id === id)) {
+                        this.showToast('Erro: Este Slug (ID) já existe no sistema.', 'error');
+                        return;
+                    }
+                    cats.push({ id, name });
+                    this.showToast('Novo setor criado com sucesso!');
+                }
+                
+                DataManager.set('bancadaponte_categories', cats);
+                this.closeModal('categoryModal');
+                this.renderCategories();
+            }
+
+            deleteCategory(id) {
+                if(confirm('Atenção Administrador: Isso excluirá a categoria. Os produtos vinculados NÃO serão apagados, mas ficarão sem setor visual. Prosseguir?')) {
+                    let cats = DataManager.get('bancadaponte_categories', []);
+                    cats = cats.filter(c => c.id !== id);
+                    DataManager.set('bancadaponte_categories', cats);
+                    this.showToast('Categoria deletada da infraestrutura.', 'success');
+                    this.renderCategories();
+                }
+            }
+
+            // ==========================================
+            // ORDERS MANAGEMENT
+            // ==========================================
+            renderOrders() {
+                const orders = DataManager.get('bancadaponte_orders', []);
+                const tbody = document.getElementById('ordersTableBody');
+                tbody.innerHTML = '';
+                
+                if (orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-gray-500 text-lg font-bold">Nenhum pedido processado.</td></tr>';
+                    return;
+                }
+
+                const statusColors = {
+                    'Processando': 'bg-orange-600 text-white border-orange-500',
+                    'Enviado': 'bg-blue-600 text-white border-blue-500',
+                    'Entregue': 'bg-green-600 text-white border-green-500',
+                    'Cancelado': 'bg-red-800 text-red-200 border-red-500'
+                };
+
+                const sorted = [...orders].reverse();
+
+                sorted.forEach(o => {
+                    const badge = statusColors[o.status] || 'bg-gray-600 text-white';
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="p-4 font-mono text-blue-300 font-bold">#${o.id || o.timestamp}</td>
+                            <td class="p-4 font-bold">${o.userEmail}</td>
+                            <td class="p-4 text-gray-400 text-sm">${new Date(o.timestamp).toLocaleString('pt-BR')}</td>
+                            <td class="p-4 font-mono font-bold text-green-400">R$ ${(o.total || 0).toFixed(2)}</td>
+                            <td class="p-4"><span class="${badge} px-3 py-1 rounded border shadow text-xs font-bold tracking-wide uppercase">${o.status || 'Processando'}</span></td>
+                            <td class="p-4 text-right">
+                                <button onclick="adminApp.openOrderModal('${o.id || o.timestamp}')" class="btn-primary px-4 py-1 text-xs font-bold uppercase"><i class="fas fa-truck mr-1"></i> Logística</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            openOrderModal(orderId) {
+                const orders = DataManager.get('bancadaponte_orders', []);
+                const o = orders.find(x => (x.id || x.timestamp).toString() === orderId.toString());
+                if(!o) return;
+
+                document.getElementById('orderIdInput').value = orderId;
+                document.getElementById('orderDisplayId').textContent = '#' + orderId;
+                document.getElementById('orderUserEmail').textContent = o.userEmail;
+                document.getElementById('orderStatus').value = o.status || 'Processando';
+                
+                this.openModal('orderModal');
+            }
+
+            saveOrderStatus() {
+                const orderId = document.getElementById('orderIdInput').value;
+                const status = document.getElementById('orderStatus').value;
+                
+                let orders = DataManager.get('bancadaponte_orders', []);
+                const idx = orders.findIndex(x => (x.id || x.timestamp).toString() === orderId.toString());
+                if (idx > -1) {
+                    orders[idx].status = status;
+                    DataManager.set('bancadaponte_orders', orders);
+                    this.showToast(`Logística do pedido atualizada para: ${status}`);
+                }
+                this.closeModal('orderModal');
+                this.renderOrders();
+                this.renderDashboard();
+            }
+
+            // ==========================================
+            // USERS MANAGEMENT
+            // ==========================================
+            renderUsers() {
+                const users = DataManager.get('bancadaponte_users', []);
+                const tbody = document.getElementById('usersTableBody');
+                tbody.innerHTML = '';
+                
+                if (users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-gray-500 font-bold">Base de clientes vazia.</td></tr>';
+                    return;
+                }
+
+                users.forEach(u => {
+                    const roleMap = { 'admin': '👑 Administrador', 'manager': '🛡️ Gerente', 'client': '👤 Cliente Padrão' };
+                    const roleColor = u.role === 'admin' ? 'text-pink-500' : (u.role === 'manager' ? 'text-blue-500' : 'text-gray-400');
+                    const roleLabel = roleMap[u.role || 'client'];
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="p-4 font-bold text-lg">${u.name || 'Usuário Desconhecido'}</td>
+                            <td class="p-4 text-blue-300">${u.email}</td>
+                            <td class="p-4 font-bold ${roleColor} tracking-wide">${roleLabel}</td>
+                            <td class="p-4 text-right">
+                                ${u.email !== 'admin@bancadaponte.com.br' ? 
+                                `<button onclick="adminApp.openUserModal('${u.email}')" class="btn-primary px-3 py-1 font-bold text-xs"><i class="fas fa-shield-alt mr-1"></i> Nível de Acesso</button>` 
+                                : '<span class="bg-red-900 text-red-200 px-2 py-1 rounded text-xs font-bold border border-red-500" title="Conta mestre imutável">GOD MODE</span>'}
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            openUserModal(email) {
+                if(email === 'admin@bancadaponte.com.br') return;
+
+                const users = DataManager.get('bancadaponte_users', []);
+                const u = users.find(x => x.email === email);
+                if(!u) return;
+
+                document.getElementById('userEmailInput').value = email;
+                document.getElementById('userDisplayEmail').textContent = email;
+                document.getElementById('userRole').value = u.role || 'client';
+                
+                this.openModal('userModal');
+            }
+
+            saveUserRole() {
+                if(this.currentUser.role !== 'admin') {
+                    this.showToast('Falha Crítica: Apenas conta de Administrador tem autoridade para designar cargos.', 'error');
+                    this.closeModal('userModal');
+                    return;
+                }
+
+                const email = document.getElementById('userEmailInput').value;
+                const role = document.getElementById('userRole').value;
+                
+                let users = DataManager.get('bancadaponte_users', []);
+                const idx = users.findIndex(x => x.email === email);
+                if (idx > -1) {
+                    users[idx].role = role;
+                    DataManager.set('bancadaponte_users', users);
+                    this.showToast('Credenciais de usuário modificadas com sucesso no banco!');
+                }
+                this.closeModal('userModal');
+                this.renderUsers();
+            }
+
+            // ==========================================
+            // MARKETING
+            // ==========================================
+            renderMarketing() {
+                const m = DataManager.get('bancadaponte_marketing', {});
+                document.getElementById('mktHeroTitle').value = m.heroTitle || '';
+                document.getElementById('mktHeroSub').value = m.heroSub || '';
+                document.getElementById('mktHeroActive').checked = m.heroActive || false;
+
+                const products = DataManager.get('bancadaponte_products', []);
+                const select = document.getElementById('mktFeaturedProduct');
+                let opts = '<option value="">Sem Destaque Específico</option>';
+                products.forEach(p => {
+                    opts += `<option value="${p.id}" ${m.featuredProductId == p.id ? 'selected' : ''}>[${p.id}] ${p.title}</option>`;
+                });
+                select.innerHTML = opts;
+            }
+
+            saveMarketing() {
+                const heroTitle = document.getElementById('mktHeroTitle').value;
+                const heroSub = document.getElementById('mktHeroSub').value;
+                const heroActive = document.getElementById('mktHeroActive').checked;
+                
+                const mkt = DataManager.get('bancadaponte_marketing', {});
+                DataManager.set('bancadaponte_marketing', { ...mkt, heroTitle, heroSub, heroActive });
+                this.showToast('Banner Hero atualizado com sucesso e propagado para a loja!');
+            }
+
+            saveFeaturedProduct() {
+                const featuredProductId = document.getElementById('mktFeaturedProduct').value;
+                const mkt = DataManager.get('bancadaponte_marketing', {});
+                DataManager.set('bancadaponte_marketing', { ...mkt, featuredProductId });
+                this.showToast('Produto Destaque vinculado com sucesso na vitrine principal!');
+            }
+
+            // ==========================================
+            // COUPONS
+            // ==========================================
+            renderCoupons() {
+                const coupons = DataManager.get('bancadaponte_coupons', []);
+                const tbody = document.getElementById('couponsTableBody');
+                tbody.innerHTML = '';
+                
+                if (coupons.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-gray-500 font-bold">Nenhum cupom ativo no sistema.</td></tr>';
+                    return;
+                }
+
+                coupons.forEach(c => {
+                    const statusClass = c.status === 'active' ? 'bg-green-600 text-white' : 'bg-gray-600 text-gray-300';
+                    const statusLabel = c.status === 'active' ? 'Ativo' : 'Pausado';
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="p-4 font-mono font-bold text-xl text-pink-400">${c.code}</td>
+                            <td class="p-4 font-bold text-green-400 text-xl">${c.discount}% OFF</td>
+                            <td class="p-4 text-gray-400 text-sm">Ilimitado</td>
+                            <td class="p-4"><span class="${statusClass} px-3 py-1 rounded shadow text-xs font-bold uppercase">${statusLabel}</span></td>
+                            <td class="p-4 text-right space-x-2">
+                                <button onclick="adminApp.editCoupon('${c.code}')" class="text-blue-500 hover:text-blue-300 p-2"><i class="fas fa-edit"></i></button>
+                                <button onclick="adminApp.deleteCoupon('${c.code}')" class="text-red-500 hover:text-red-300 p-2"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            openCouponModal(code = null) {
+                if (code) {
+                    const coupons = DataManager.get('bancadaponte_coupons', []);
+                    const c = coupons.find(x => x.code === code);
+                    document.getElementById('couponModalTitle').textContent = 'Editar Cupom';
+                    document.getElementById('couponOriginalCode').value = c.code;
+                    document.getElementById('couponCode').value = c.code;
+                    document.getElementById('couponDiscount').value = c.discount;
+                    document.getElementById('couponStatus').value = c.status || 'active';
+                } else {
+                    document.getElementById('couponModalTitle').textContent = 'Gerar Novo Cupom';
+                    document.getElementById('couponOriginalCode').value = '';
+                    document.getElementById('couponCode').value = '';
+                    document.getElementById('couponDiscount').value = '10';
+                    document.getElementById('couponStatus').value = 'active';
+                }
+                this.openModal('couponModal');
+            }
+
+            editCoupon(code) { this.openCouponModal(code); }
+
+            saveCoupon() {
+                const origCode = document.getElementById('couponOriginalCode').value;
+                const code = document.getElementById('couponCode').value.trim().toUpperCase();
+                const discount = parseInt(document.getElementById('couponDiscount').value);
+                const status = document.getElementById('couponStatus').value;
+
+                let coupons = DataManager.get('bancadaponte_coupons', []);
+
+                if (origCode) {
+                    const idx = coupons.findIndex(c => c.code === origCode);
+                    if (idx > -1) {
+                        coupons[idx].code = code;
+                        coupons[idx].discount = discount;
+                        coupons[idx].status = status;
+                        this.showToast('Regras do cupom alteradas!');
+                    }
+                } else {
+                    if (coupons.find(c => c.code === code)) {
+                        this.showToast('Erro: Este código já existe.', 'error');
+                        return;
+                    }
+                    coupons.push({ code, discount, status });
+                    this.showToast('Novo cupom ativado e pronto para clientes usarem!');
+                }
+                
+                DataManager.set('bancadaponte_coupons', coupons);
+                this.closeModal('couponModal');
+                this.renderCoupons();
+            }
+
+            deleteCoupon(code) {
+                if(confirm(`Tem certeza que quer invalidar o cupom ${code}?`)) {
+                    let coupons = DataManager.get('bancadaponte_coupons', []);
+                    coupons = coupons.filter(c => c.code !== code);
+                    DataManager.set('bancadaponte_coupons', coupons);
+                    this.showToast('Cupom destruído com sucesso.', 'success');
+                    this.renderCoupons();
+                }
+            }
+
+            // ==========================================
+            // SETTINGS
+            // ==========================================
+            renderSettings() {
+                const s = DataManager.get('bancadaponte_settings', { storeName: '', email: '', maintenance: false });
+                document.getElementById('setStoreName').value = s.storeName || '';
+                document.getElementById('setStoreEmail').value = s.email || '';
+                document.getElementById('setMaintenance').checked = s.maintenance || false;
+            }
+
+            saveSettings() {
+                const storeName = document.getElementById('setStoreName').value.trim();
+                const email = document.getElementById('setStoreEmail').value.trim();
+                const maintenance = document.getElementById('setMaintenance').checked;
+
+                DataManager.set('bancadaponte_settings', { storeName, email, maintenance });
+                this.showToast('Configurações de infraestrutura regravadas no servidor!');
+            }
+        }
+
+        // INIT
+        let adminApp;
+        document.addEventListener('DOMContentLoaded', () => {
+            adminApp = new AdminController();
+        });
+    </script>
+</body>
+</html>
