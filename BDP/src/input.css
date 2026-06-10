@@ -1,0 +1,209 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom base styles */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply bg-cyber-black text-white;
+    background-image: 
+      linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+}
+
+/* Custom component styles */
+@layer components {
+  .btn-primary {
+    @apply bg-banca-secondary text-banca-primary font-bold py-3 px-6 rounded-lg border-4 border-black transition-all duration-300 hover:transform hover:translate-x-[-2px] hover:translate-y-[2px] hover:shadow-lg;
+    box-shadow: 0 0 10px rgba(252, 204, 21, 0.5);
+  }
+  
+  .btn-secondary {
+    @apply bg-transparent text-banca-secondary font-bold py-3 px-6 rounded-lg border-4 border-banca-secondary transition-all duration-300 hover:bg-banca-secondary hover:text-banca-primary;
+    box-shadow: 0 0 5px rgba(252, 204, 21, 0.3);
+  }
+  
+  .btn-neon {
+    @apply bg-transparent text-neon-blue font-bold py-3 px-6 rounded-lg border-2 border-neon-blue transition-all duration-300 hover:bg-neon-blue hover:text-black;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5), inset 0 0 10px rgba(0, 255, 255, 0.1);
+  }
+  
+  .btn-geek {
+    @apply bg-comic-red text-white font-bold py-3 px-6 rounded-lg border-4 border-black transition-all duration-300 hover:transform hover:rotate-[-2deg] hover:scale-105;
+    font-family: 'Comic Sans MS', cursive;
+    text-shadow: 2px 2px 0px rgba(0,0,0,0.8);
+  }
+  
+  .card {
+    @apply bg-gray-900 border-4 border-black rounded-lg overflow-hidden transition-all duration-300 hover:transform hover:scale-105 hover:shadow-xl;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+  }
+  
+  .card-geek {
+    @apply bg-cyber-dark border-4 border-neon-purple rounded-lg overflow-hidden transition-all duration-300 hover:transform hover:scale-105 hover:shadow-xl;
+    box-shadow: 0 0 15px rgba(157, 0, 255, 0.3), inset 0 0 30px rgba(157, 0, 255, 0.1);
+  }
+  
+  .nav-link {
+    @apply text-banca-accent font-bold text-lg border-b-4 border-banca-accent transition-all duration-300 hover:text-banca-secondary hover:border-banca-secondary;
+  }
+  
+  .nav-link-geek {
+    @apply text-neon-blue font-bold text-lg border-b-2 border-neon-blue transition-all duration-300 hover:text-neon-pink hover:border-neon-pink;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+  }
+  
+  .input-field {
+    @apply w-full px-4 py-3 bg-gray-800 border-2 border-banca-secondary rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-banca-secondary focus:ring-2 focus:ring-banca-secondary focus:ring-opacity-50;
+  }
+  
+  .input-geek {
+    @apply w-full px-4 py-3 bg-cyber-dark border-2 border-neon-blue rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-neon-pink focus:ring-2 focus:ring-neon-pink focus:ring-opacity-50;
+    font-family: 'Courier New', monospace;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+  }
+  
+  .header-gradient {
+    @apply bg-gradient-to-r from-banca-primary via-gray-900 to-banca-primary;
+  }
+  
+  .hero-text {
+    @apply text-4xl md:text-6xl font-black text-banca-secondary drop-shadow-lg;
+    font-family: 'Bangers', cursive;
+    text-shadow: 3px 3px 0px rgba(0,0,0,0.8), 0 0 20px rgba(252, 204, 21, 0.5);
+  }
+  
+  .hero-text-geek {
+    @apply text-4xl md:text-6xl font-black text-neon-blue;
+    font-family: 'Orbitron', sans-serif;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 20px rgba(0, 255, 255, 0.5), 0 0 30px rgba(0, 255, 255, 0.3);
+  }
+  
+  .product-badge {
+    @apply absolute top-2 right-2 bg-banca-secondary text-banca-primary text-xs font-bold px-2 py-1 rounded border-2 border-black;
+  }
+  
+  .badge-neon {
+    @apply absolute top-2 right-2 bg-neon-pink text-white text-xs font-bold px-2 py-1 rounded border-2 border-neon-purple;
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+    animation: neonPulse 2s ease-in-out infinite;
+  }
+  
+  .section-title {
+    @apply text-3xl md:text-4xl font-black text-banca-secondary mb-6;
+    font-family: 'Bangers', cursive;
+    text-shadow: 2px 2px 0px rgba(0,0,0,0.8);
+  }
+  
+  .section-title-geek {
+    @apply text-3xl md:text-4xl font-black text-neon-blue mb-6;
+    font-family: 'Orbitron', sans-serif;
+    text-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+  }
+}
+
+/* Custom utility styles */
+@layer utilities {
+  .text-shadow {
+    text-shadow: 2px 2px 0px rgba(0,0,0,0.8);
+  }
+  
+  .text-shadow-neon {
+    text-shadow: 0 0 5px currentColor, 0 0 10px currentColor, 0 0 20px currentColor;
+  }
+  
+  .text-shadow-glitch {
+    text-shadow: 2px 0 rgba(255,0,0,0.8), -2px 0 rgba(0,255,255,0.8);
+  }
+  
+  .border-accessible {
+    border: 3px solid theme('colors.banca-secondary');
+  }
+  
+  .shadow-accessible {
+    box-shadow: 0 0 0 4px rgba(252, 204, 21, 0.5);
+  }
+  
+  .shadow-neon {
+    box-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 40px currentColor;
+  }
+  
+  .blur-backdrop {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  
+  .glitch-effect {
+    position: relative;
+  }
+  
+  .glitch-effect::before,
+  .glitch-effect::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  
+  .glitch-effect::before {
+    left: 2px;
+    text-shadow: -2px 0 rgba(255,0,0,0.8);
+    clip: rect(24px, 550px, 90px, 0);
+    animation: glitch 2s infinite linear alternate-reverse;
+  }
+  
+  .glitch-effect::after {
+    left: -2px;
+    text-shadow: -2px 0 rgba(0,255,255,0.8);
+    clip: rect(85px, 550px, 140px, 0);
+    animation: glitch 2s infinite linear alternate-reverse;
+  }
+  
+  .scanline-effect {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .scanline-effect::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      to bottom,
+      transparent 50%,
+      rgba(0, 255, 255, 0.1) 50%
+    );
+    background-size: 100% 4px;
+    pointer-events: none;
+  }
+  
+  .pixel-border {
+    border: 4px solid;
+    border-image: repeating-linear-gradient(
+      45deg,
+      #ff0040,
+      #ff0040 10px,
+      #ffcc00 10px,
+      #ffcc00 20px
+    ) 4;
+  }
+  
+  .comic-border {
+    border: 4px solid black;
+    border-radius: 8px;
+    box-shadow: 
+      4px 4px 0px rgba(0,0,0,0.8),
+      inset 0 0 20px rgba(252, 204, 21, 0.2);
+  }
+}

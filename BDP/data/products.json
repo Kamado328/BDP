@@ -1,0 +1,113 @@
+{
+  "featured": [
+    {
+      "id": 1,
+      "title": "Homem de Ferro #1 - Edição Especial",
+      "price": 89.90,
+      "original_price": 120.00,
+      "image": "iron-man-1.jpg",
+      "publisher": "Marvel",
+      "category": "Marvel",
+      "description": "A origem recontada com arte moderna!",
+      "featured": true,
+      "new": true,
+      "discount": 25
+    },
+    {
+      "id": 2,
+      "title": "Batman Ano Um - Edição de Luxo",
+      "price": 79.90,
+      "image": "batman-year-one.jpg",
+      "publisher": "DC",
+      "category": "DC",
+      "description": "A obra-prima de Frank Miller e David Mazzucchelli.",
+      "featured": true,
+      "classic": true
+    },
+    {
+      "id": 3,
+      "title": "One Piece #105",
+      "price": 45.90,
+      "image": "one-piece-105.jpg",
+      "publisher": "Panini",
+      "category": "Mangás",
+      "description": "A batalha final contra Kaido!",
+      "featured": true,
+      "new": true
+    }
+  ],
+  "new_releases": [
+    {
+      "id": 4,
+      "title": "Spider-Man: Across the Spider-Verse #1",
+      "price": 69.90,
+      "image": "spider-verse-1.jpg",
+      "publisher": "Marvel",
+      "category": "Marvel",
+      "description": "A continuação da saga aracnídea multiversal.",
+      "new": true,
+      "featured": true
+    },
+    {
+      "id": 5,
+      "title": "Wonder Woman: Historia Secreta",
+      "price": 75.00,
+      "image": "wonder-woman-secret.jpg",
+      "publisher": "DC",
+      "category": "DC",
+      "description": "A verdadeira origem da Princesa Amazona.",
+      "new": true
+    }
+  ],
+  "categories": [
+    {
+      "name": "Marvel",
+      "slug": "marvel",
+      "description": "O universo Marvel completo",
+      "icon": "🦸‍♂️",
+      "count": 245
+    },
+    {
+      "name": "DC",
+      "slug": "dc", 
+      "description": "O mundo da DC Comics",
+      "icon": "🦸‍♀️",
+      "count": 189
+    },
+    {
+      "name": "Mangás",
+      "slug": "mangas",
+      "description": "Os melhores mangás do Japão",
+      "icon": "📚",
+      "count": 367
+    },
+    {
+      "name": "Lançamentos",
+      "slug": "lancamentos",
+      "description": "Últimos lançamentos da semana",
+      "icon": "🆕",
+      "count": 42
+    },
+    {
+      "name": "Independentes",
+      "slug": "independentes",
+      "description": "Quadrinhos nacionais e independentes",
+      "icon": "🎨",
+      "count": 128
+    }
+  ],
+  "promotions": [
+    {
+      "title": "Leve 3 Pague 2",
+      "description": "Selecione mangás selecionados",
+      "valid_until": "2024-12-31",
+      "categories": ["Mangás"]
+    },
+    {
+      "title": "20% OFF em Clássicos",
+      "description": "Edições comemorativas e coleções especiais",
+      "valid_until": "2024-11-30",
+      "categories": ["Marvel", "DC"]
+    }
+  ]
+}
